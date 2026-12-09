@@ -1,0 +1,22 @@
+# Sistema operacional
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Arquivos temporários do MATLAB
+*.asv
+*.m~
+*.mex*
+*.mat
+slprj/
+
+# Saídas geradas pela execução (vídeos e figuras)
+resultados/
+
+# Dados do KITTI não utilizados neste trabalho (LiDAR, IMU/GPS e câmeras P&B)
+data/2011_09_26_drive_0046/velodyne_points/
+data/2011_09_26_drive_0046/oxts/
+data/2011_09_26_drive_0046/image_00/
+data/2011_09_26_drive_0046/image_01/
+data/calib_imu_to_velo.txt
+data/calib_velo_to_cam.txt
