@@ -64,7 +64,7 @@ function [dispMap, mascaraValida] = calcular_disparidade_sad(imgEsq, imgDir, tam
 
         denom = 2 * (cPrev - 2 * cCurr + cNext);
         delta = zeros(size(denom), 'single');
-        ok = abs(denom) > 1e-6;
+        ok = isfinite(cPrev) & isfinite(cCurr) & isfinite(cNext) & (abs(denom) > 1e-6);
         delta(ok) = (cPrev(ok) - cNext(ok)) ./ denom(ok);
         delta = max(min(delta, 0.5), -0.5);
 

@@ -12,11 +12,19 @@ slprj/
 
 # Saídas geradas pela execução (vídeos e figuras)
 resultados/
+resultados_python/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
 
 # Dados do KITTI não utilizados neste trabalho (LiDAR, IMU/GPS e câmeras P&B)
-data/2011_09_26_drive_0046/velodyne_points/
-data/2011_09_26_drive_0046/oxts/
-data/2011_09_26_drive_0046/image_00/
-data/2011_09_26_drive_0046/image_01/
+data/*/velodyne_points/
+data/*/oxts/
+data/*/image_00/
+data/*/image_01/
+data/*/calib_imu_to_velo.txt
+data/*/calib_velo_to_cam.txt
 data/calib_imu_to_velo.txt
 data/calib_velo_to_cam.txt

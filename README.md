@@ -1,6 +1,17 @@
 # INF01046 — Trabalho Prático 2 (MATLAB)
 
-Implementação em MATLAB das tarefas de **Reconstrução 3D (Estéreo)** e **Detecção e Rastreamento de Cantos (Harris)** utilizando o dataset colorido do KITTI (`data/2011_09_26_drive_0046`, câmeras `image_02` e `image_03`).
+Implementação em MATLAB e Python das tarefas de **Reconstrução 3D (Estéreo)** e **Detecção e Rastreamento de Cantos (Harris)** utilizando o dataset colorido do KITTI (`data/2011_09_28_drive_0016`, câmeras `image_02` e `image_03`).
+
+## Como executar em Python
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate   # no Windows: .venv\Scripts\activate
+pip install -r python/requirements.txt
+python python/main_trabalho2.py
+```
+
+Os resultados em Python são salvos em `resultados_python/` (incluindo os vídeos `.mp4` se `ffmpeg` estiver instalado).
 
 ## Como executar no MATLAB (Windows)
 

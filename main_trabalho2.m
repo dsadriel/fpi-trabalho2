@@ -17,10 +17,13 @@ end
 addpath(fullfile(raizProjeto, 'src'));
 
 dirDados  = fullfile(raizProjeto, 'data');
-dirDrive  = fullfile(dirDados, '2011_09_26_drive_0046');
+dirDrive  = fullfile(dirDados, '2011_09_28_drive_0016');
 dirEsq    = fullfile(dirDrive, 'image_02', 'data');
 dirDir    = fullfile(dirDrive, 'image_03', 'data');
-arqCalib  = fullfile(dirDados, 'calib_cam_to_cam.txt');
+arqCalib  = fullfile(dirDrive, 'calib_cam_to_cam.txt');
+if ~isfile(arqCalib)
+    arqCalib = fullfile(dirDados, 'calib_cam_to_cam.txt');
+end
 dirSaida  = fullfile(raizProjeto, 'resultados');
 
 if ~isfolder(dirSaida)
