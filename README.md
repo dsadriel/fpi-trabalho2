@@ -30,9 +30,12 @@ python main_trabalho2.py
 
 ## Saídas geradas em `resultados/`
 
-- `fig_retificacao_epipolar.png` — Verificação visual das linhas epipolares horizontais.
-- `fig_comparacao_janelas_3_7_11.png` — Comparação dos mapas de profundidade com janelas `3×3`, `7×7` e `11×11`.
-- `fig_profundidade_frontal_q0.png` e `mapa_profundidade_frontal.mp4` — Mapa de profundidade frontal em tons de cinza (mais profundo = mais claro).
-- `fig_reconstrucao_3d_45graus_q0.png`, `fig_reconstrucao_3d_45graus_eixos_q0.png` e `reconstrucao_3d_45graus.mp4` — Reconstrução 3D colorida vista a 45°.
-- `fig_harris_4_quadros.png` — Cantos de Harris (pontos vermelhos) em 4 quadros sequenciais (`t = 0, 1, 2, 3`).
-- `fig_movimento_cantos_t0_t1_t2.png` e `fig_movimento_t0.png` / `t1` / `t2` — Vetores de movimento dos cantos (setas verdes) sobrepostos aos quadros `t = 0, 1, 2`.
+- `resultados/parte1/`
+  - `fig_retificacao_epipolar.png` — Verificação visual das linhas epipolares horizontais.
+  - `fig_comparacao_janelas_3_7_11.png` — Comparação dos mapas de profundidade com janelas `3×3`, `7×7` e `11×11`.
+  - `fig_profundidade_frontal_q0.png` e `mapa_profundidade_frontal.mp4` — Mapa de profundidade frontal em tons de cinza (mais profundo = mais claro).
+  - `fig_reconstrucao_3d_45graus_q0.png`, `fig_reconstrucao_3d_45graus_eixos_q0.png` e `reconstrucao_3d_45graus.mp4` — Reconstrução 3D colorida vista a 45°.
+- `resultados/parte2a/`
+  - `fig_harris_4_quadros.png` — Cantos de Harris (pontos vermelhos) em 4 quadros sequenciais (`t = 0, 1, 2, 3`).
+- `resultados/parte2b/`
+  - `fig_movimento_cantos_t0_t1_t2.png` e `fig_movimento_t0.png` / `t1` / `t2` — Vetores de movimento dos cantos (setas verdes) sobrepostos aos quadros `t = 0, 1, 2`.

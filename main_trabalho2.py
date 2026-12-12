@@ -215,6 +215,11 @@ def executar_tarefa2(
     idx4 = [quadro_inicial + k for k in range(4)]
     imgs4 = [carregar_rgb(arqs_esq[q], escala=1.0) for q in idx4]
 
+    dir_p2a = dir_saida / "parte2a"
+    dir_p2b = dir_saida / "parte2b"
+    dir_p2a.mkdir(parents=True, exist_ok=True)
+    dir_p2b.mkdir(parents=True, exist_ok=True)
+
     # Parte 2a: 4 quadros sequenciais com cantos em pontos vermelhos
     fig_h4, axes = plt.subplots(2, 2, figsize=(14, 6.2), dpi=150)
     for k, ax in enumerate(axes.ravel()):
@@ -225,7 +230,7 @@ def executar_tarefa2(
         ax.set_title(f"Instante t = {k} (Quadro {q}) — {len(c)} cantos de Harris", fontsize=10)
         ax.axis("off")
     fig_h4.tight_layout()
-    fig_h4.savefig(dir_saida / "fig_harris_4_quadros.png", bbox_inches="tight")
+    fig_h4.savefig(dir_p2a / "fig_harris_4_quadros.png", bbox_inches="tight")
     plt.close(fig_h4)
 
     # Parte 2b: Correspondências e vetores de movimento (setas verdes) em t = 0, 1, 2
@@ -293,11 +298,11 @@ def executar_tarefa2(
         ax_i.set_title(f"Vetores de Movimento dos Cantos — t = {t} → t = {t + 1} ({len(corresp.dx)} pares)")
         ax_i.axis("off")
         fig_ind.tight_layout()
-        fig_ind.savefig(dir_saida / f"fig_movimento_t{t}.png", bbox_inches="tight")
+        fig_ind.savefig(dir_p2b / f"fig_movimento_t{t}.png", bbox_inches="tight")
         plt.close(fig_ind)
 
     fig_mov.tight_layout()
-    fig_mov.savefig(dir_saida / "fig_movimento_cantos_t0_t1_t2.png", bbox_inches="tight")
+    fig_mov.savefig(dir_p2b / "fig_movimento_cantos_t0_t1_t2.png", bbox_inches="tight")
     plt.close(fig_mov)
 
 
@@ -318,7 +323,8 @@ def main() -> None:
     arqs_esq = sorted((dir_drive / "image_02" / "data").glob("*.png"))
     arqs_dir = sorted((dir_drive / "image_03" / "data").glob("*.png"))
     dir_saida = raiz / "resultados"
-    dir_saida.mkdir(parents=True, exist_ok=True)
+    dir_p1 = dir_saida / "parte1"
+    dir_p1.mkdir(parents=True, exist_ok=True)
 
     if not arqs_esq or not arqs_dir:
         raise FileNotFoundError(f"Imagens PNG não encontradas em {dir_drive}/image_02 e image_03.")
@@ -331,7 +337,7 @@ def main() -> None:
         carregar_rgb(arqs_esq[0]),
         carregar_rgb(arqs_dir[0]),
         calib,
-        caminho_saida=dir_saida / "fig_retificacao_epipolar.png",
+        caminho_saida=dir_p1 / "fig_retificacao_epipolar.png",
     )
 
     rodar_t1 = not args.apenas_t2
@@ -342,7 +348,7 @@ def main() -> None:
             arqs_esq,
             arqs_dir,
             calib,
-            dir_saida,
+            dir_p1,
             num_frames=args.frames,
             escala=args.escala,
             tam_janela=args.janela,
