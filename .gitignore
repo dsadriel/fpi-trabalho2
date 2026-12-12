@@ -3,21 +3,14 @@
 Thumbs.db
 Desktop.ini
 
-# Arquivos temporários do MATLAB
-*.asv
-*.m~
-*.mex*
-*.mat
-slprj/
-
-# Saídas geradas pela execução (vídeos e figuras)
-resultados/
-resultados_python/
-
 # Python
 .venv/
 __pycache__/
 *.py[cod]
+
+# Saídas geradas pela execução (vídeos e figuras)
+resultados/
+resultados_python/
 
 # Dados do KITTI não utilizados neste trabalho (LiDAR, IMU/GPS e câmeras P&B)
 data/*/velodyne_points/

@@ -7,7 +7,7 @@ import numpy as np
 from scipy.ndimage import uniform_filter, median_filter
 import matplotlib.pyplot as plt
 
-from calibracao import CalibracaoKitti
+from .calibracao import CalibracaoKitti
 
 
 def calcular_disparidade_sad(

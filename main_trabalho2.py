@@ -22,14 +22,14 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from calibracao import ler_calibracao_kitti, verificar_retificacao
-from estereo_3d import (
+from src.calibracao import ler_calibracao_kitti, verificar_retificacao
+from src.estereo_3d import (
     calcular_disparidade_sad,
     calcular_profundidade_e_mapa,
     renderizar_vista_3d_45graus,
     salvar_figura_3d_eixos,
 )
-from harris_movimento import detectar_cantos_harris, rastrear_cantos
+from src.harris_movimento import detectar_cantos_harris, rastrear_cantos
 
 
 def carregar_rgb(caminho: Path, escala: float = 1.0) -> np.ndarray:
@@ -312,12 +312,12 @@ def main() -> None:
     parser.add_argument("--apenas-t2", action="store_true", help="Executa somente a Tarefa 2")
     args = parser.parse_args()
 
-    raiz = Path(__file__).resolve().parent.parent
+    raiz = Path(__file__).resolve().parent
     dir_dados = raiz / "data"
     dir_drive = dir_dados / args.drive
     arqs_esq = sorted((dir_drive / "image_02" / "data").glob("*.png"))
     arqs_dir = sorted((dir_drive / "image_03" / "data").glob("*.png"))
-    dir_saida = raiz / "resultados_python"
+    dir_saida = raiz / "resultados"
     dir_saida.mkdir(parents=True, exist_ok=True)
 
     if not arqs_esq or not arqs_dir:
