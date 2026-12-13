@@ -42,7 +42,7 @@ fpi-trabalho2/
 - `main_trabalho2.py` — Ponto de entrada com argumentos de linha de comando; carrega o par estéreo, executa as tarefas selecionadas e grava figuras (`.png`) e vídeos (`.mp4` via `ffmpeg`) nas subpastas de `resultados/`.
 - `src/calibracao.py` — Faz o parsing de `calib_cam_to_cam.txt`, calcula `fx`, `fy`, `cx`, `cy` e `baseline`, e gera a figura de verificação das linhas epipolares horizontais.
 - `src/estereo_3d.py` — Implementa:
-  - `calcular_disparidade_ssd`: casamento de blocos por SSD nos 3 canais RGB ao longo das linhas epipolares, refinamento subpixel parabólico, consistência Esquerda-Direita (LRC), preenchimento de oclusões e filtro de mediana.
+  - `calcular_disparidade_ssd`: casamento de blocos por SSD nos 3 canais RGB ao longo das linhas epipolares, seguido de filtro de mediana 5×5 para suavidade espacial.
   - `calcular_profundidade_e_mapa`: converte disparidade em profundidade métrica `Z = (f * B) / d` e gera o mapa frontal em tons de cinza (**mais profundo = mais claro**).
   - `renderizar_vista_3d_45graus` e `salvar_figura_3d_eixos`: retroprojeção 3D colorida vista a **45°**.
 - `src/harris_movimento.py` — Implementa:

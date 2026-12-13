@@ -14,11 +14,10 @@ def calcular_disparidade_ssd(
     img_esq: np.ndarray,
     img_dir: np.ndarray,
     tam_janela: int = 7,
-    d_max: int = 64,
-    usar_lrc: bool = True,
-    limiar_lrc: float = 2.0,
+    d_max: int = 128,
+    tam_mediana: int = 5,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Calcula disparidade por casamento de blocos (SSD nos 3 canais RGB) em linhas epipolares."""
+    """Calcula disparidade por casamento de blocos (SSD nos 3 canais RGB) + filtro de mediana."""
     if tam_janela % 2 == 0 or tam_janela < 1:
         raise ValueError("tam_janela deve ser um inteiro ímpar positivo.")
 
@@ -36,77 +35,13 @@ def calcular_disparidade_ssd(
         # Média/soma em janela quadrada tam_janela x tam_janela em O(1) por pixel
         cost_vol[:, d:, d] = uniform_filter(diff_rgb, size=tam_janela, mode="nearest")
 
-    # Winner-Take-All
-    idx_min = np.argmin(cost_vol, axis=2)
-    disp = idx_min.astype(np.float32)
+    # Menor custo SSD por pixel
+    disp = np.argmin(cost_vol, axis=2).astype(np.float32)
 
-    # Refinamento subpixel parabólico
-    yy, xx = np.indices((h, w))
-    meio = (idx_min > 0) & (idx_min < d_max)
-    if np.any(meio):
-        ym, xm, dm = yy[meio], xx[meio], idx_min[meio]
-        c_prev = cost_vol[ym, xm, dm - 1]
-        c_curr = cost_vol[ym, xm, dm]
-        c_next = cost_vol[ym, xm, dm + 1]
-        denom = 2.0 * (c_prev - 2.0 * c_curr + c_next)
-        delta = np.zeros_like(denom, dtype=np.float32)
-        ok = np.isfinite(c_prev) & np.isfinite(c_curr) & np.isfinite(c_next) & (np.abs(denom) > 1e-6)
-        delta[ok] = (c_prev[ok] - c_next[ok]) / denom[ok]
-        delta = np.clip(delta, -0.5, 0.5)
-        disp[meio] += delta
-
-    # Máscara válida (ignora borda esquerda sem sobreposição estéreo)
-    mascara_valida = np.ones((h, w), dtype=bool)
-    mascara_valida[:, : min(d_max, w)] = False
-
-    # Verificação de consistência Esquerda-Direita (LRC)
-    if usar_lrc:
-        cost_dir = np.full((h, w, d_max + 1), np.inf, dtype=np.float32)
-        for d in range(d_max + 1):
-            cost_dir[:, : w - d, d] = cost_vol[:, d:, d]
-        disp_dir = np.argmin(cost_dir, axis=2).astype(np.float32)
-
-        x_match = np.rint(xx - disp).astype(np.int32)
-        dentro = (x_match >= 0) & (x_match < w)
-        x_safe = np.clip(x_match, 0, w - 1)
-        diff_lr = np.abs(disp - disp_dir[yy, x_safe])
-        mascara_valida &= dentro & (diff_lr <= limiar_lrc) & (disp > 0.5)
-    else:
-        mascara_valida &= disp > 0.5
-
-    # Preenchimento horizontal de oclusões (escolhe o fundo = menor disparidade entre vizinhos)
-    disp_preenchido = _preencher_oclusoes_horizontal(disp, mascara_valida)
-
-    # Filtro de mediana 5x5 preservando bordas
-    disp_final = median_filter(disp_preenchido, size=5, mode="nearest")
+    # Filtro de mediana para suavidade espacial e remoção de ruído preservando bordas
+    disp_final = median_filter(disp, size=tam_mediana, mode="nearest")
+    mascara_valida = disp_final > 0
     return disp_final, mascara_valida
-
-
-def _preencher_oclusoes_horizontal(disp: np.ndarray, valida: np.ndarray) -> np.ndarray:
-    h, w = disp.shape
-    out = disp.copy()
-    x_all = np.arange(w)
-
-    for y in range(h):
-        v = valida[y]
-        idx = x_all[v]
-        if idx.size == 0:
-            out[y, :] = 1.0
-            continue
-        if idx.size == 1:
-            out[y, :] = disp[y, idx[0]]
-            continue
-
-        inv = x_all[~v]
-        if inv.size == 0:
-            continue
-
-        pos = np.searchsorted(idx, inv)
-        idx_esq = idx[np.clip(pos - 1, 0, idx.size - 1)]
-        idx_dir = idx[np.clip(pos, 0, idx.size - 1)]
-        out[y, inv] = np.minimum(disp[y, idx_esq], disp[y, idx_dir])
-
-    return out
 
 
 def calcular_profundidade_e_mapa(
