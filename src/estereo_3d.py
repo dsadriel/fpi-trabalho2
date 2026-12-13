@@ -69,30 +69,35 @@ def renderizar_vista_3d_45graus(
     largura_out: int = 960,
     altura_out: int = 540,
     azimute_graus: float = 45.0,
-    elevacao_graus: float = 16.0,
-    z_min: float = 2.5,
-    z_max: float = 42.0,
+    elevacao_graus: float = 9.0,
+    z_min: float = 3.0,
+    z_max: float = 28.0,
 ) -> np.ndarray:
     """Projeta a nuvem 3D colorida para uma câmera virtual a 45 graus (com Z-buffer).
 
     Retorna uma imagem RGB uint8 (altura_out x largura_out x 3) rápida e nítida para vídeo.
     """
     h, w = img_cor.shape[:2]
-    uu, vv = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32))
-    z = profundidade_m.astype(np.float32)
+    margem_esq = min(128, w // 4)
+    uu, vv = np.meshgrid(
+        np.arange(margem_esq, w, dtype=np.float32),
+        np.arange(h, dtype=np.float32),
+    )
+    z = profundidade_m[:, margem_esq:].astype(np.float32)
+    img_rec = img_cor[:, margem_esq:]
 
     # Coordenadas 3D da câmera original: X direita, Y baixo, Z frente (metros)
     x = (uu - calib.cx) * z / calib.fx
     y = (vv - calib.cy) * z / calib.fy
 
-    # Filtra pontos válidos (remove céu infinito e ruídos extremos)
-    val = np.isfinite(z) & (z >= z_min) & (z <= z_max) & (y >= -9.0) & (y <= 3.0)
+    # Filtra pontos válidos focando na região principal da cena (3 m a 28 m)
+    val = np.isfinite(z) & (z >= z_min) & (z <= z_max) & (y >= -6.0) & (y <= 2.5)
     pts = np.stack([x[val], y[val], z[val]], axis=1)  # [N, 3]
-    cores = img_cor[val]  # [N, 3] uint8
+    cores = img_rec[val]  # [N, 3] uint8
 
-    # Ponto alvo (centro da cena ~13m à frente) e posição da câmera virtual a 45 graus
-    alvo = np.array([0.0, -0.3, 13.0], dtype=np.float32)
-    dist_cam = 17.0
+    # Ponto alvo (~12m à frente) e câmera virtual a 45° próxima da altura do olho
+    alvo = np.array([0.0, -0.3, 12.0], dtype=np.float32)
+    dist_cam = 14.5
     az = np.deg2rad(azimute_graus)
     el = np.deg2rad(elevacao_graus)
 
@@ -152,23 +157,24 @@ def salvar_figura_3d_eixos(
     caminho_saida: str | Path,
     passo: int = 3,
     azimute: float = 45.0,
-    elevacao: float = 18.0,
-    z_min: float = 2.5,
-    z_max: float = 40.0,
+    elevacao: float = 10.0,
+    z_min: float = 3.0,
+    z_max: float = 28.0,
 ) -> None:
     """Salva figura 3D com eixos métricos (matplotlib) vista a 45° para o relatório."""
     h, w = img_cor.shape[:2]
+    margem_esq = min(128, w // 4)
     uu, vv = np.meshgrid(
-        np.arange(0, w, passo, dtype=np.float32),
+        np.arange(margem_esq, w, passo, dtype=np.float32),
         np.arange(0, h, passo, dtype=np.float32),
     )
-    z = profundidade_m[::passo, ::passo].astype(np.float32)
-    cores = img_cor[::passo, ::passo].astype(np.float32) / 255.0
+    z = profundidade_m[::passo, margem_esq::passo].astype(np.float32)
+    cores = img_cor[::passo, margem_esq::passo].astype(np.float32) / 255.0
 
     x_cam = (uu - calib.cx) * z / calib.fx
     y_cam = (vv - calib.cy) * z / calib.fy
 
-    val = np.isfinite(z) & (z >= z_min) & (z <= z_max) & (y_cam >= -10.0) & (y_cam <= 3.5)
+    val = np.isfinite(z) & (z >= z_min) & (z <= z_max) & (y_cam >= -5.5) & (y_cam <= 2.5)
 
     fig = plt.figure(figsize=(10, 6), dpi=150, facecolor="#141418")
     ax = fig.add_subplot(111, projection="3d", facecolor="#1e1e24")
@@ -177,13 +183,13 @@ def salvar_figura_3d_eixos(
         z[val],
         -y_cam[val],
         c=cores[val],
-        s=3.5,
+        s=4.5,
         marker=".",
         depthshade=False,
     )
-    ax.set_xlim(-14, 14)
-    ax.set_ylim(0, z_max)
-    ax.set_zlim(-2.5, 9.0)
+    ax.set_xlim(-8, 10)
+    ax.set_ylim(z_min, z_max)
+    ax.set_zlim(-2.0, 5.0)
     ax.view_init(elev=elevacao, azim=-90 + azimute)
     ax.set_xlabel("X lateral (m)", color="white")
     ax.set_ylabel("Profundidade Z (m)", color="white")
