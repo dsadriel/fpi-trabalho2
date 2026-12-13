@@ -64,7 +64,7 @@ python main_trabalho2.py
 > - `--frames 30` — processa menos quadros na Parte 1 para teste rápido (padrão: `186`).
 > - `--escala 1.0` — usa resolução total `1224 × 370` na Parte 1 (padrão: `0.5`).
 > - `--janela 9` — altera o tamanho da janela SAD (ímpar, padrão: `7`).
-> - `--quadro-inicial 10` — escolhe o instante `t = 0` dos 4 quadros sequenciais da Parte 2 (padrão: `0`).
+> - `--quadro-inicial 150` — escolhe o instante `t = 0` dos 4 quadros sequenciais da Parte 2 (padrão: `150`).
 > - `--apenas-t1` / `--apenas-t2` — executa somente a Parte 1 ou somente a Parte 2.
 
 *(Para gerar os vídeos `.mp4`, é necessário ter o `ffmpeg` instalado no PATH.)*
