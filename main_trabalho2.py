@@ -28,6 +28,7 @@ from src.estereo_3d import (
     calcular_profundidade_e_mapa,
     renderizar_vista_3d_45graus,
     salvar_figura_3d_eixos,
+    salvar_figura_3d_topdown,
 )
 from src.harris_movimento import desenhar_cantos_rgb, detectar_cantos_harris, rastrear_cantos
 
@@ -177,6 +178,9 @@ def executar_tarefa1(
             Image.fromarray(quadro_3d).save(dir_saida / "fig_reconstrucao_3d_45graus_q0.png")
             salvar_figura_3d_eixos(
                 img_e, prof_m, calib_esc, dir_saida / "fig_reconstrucao_3d_45graus_eixos_q0.png"
+            )
+            salvar_figura_3d_topdown(
+                img_e, prof_m, calib_esc, dir_saida / "fig_reconstrucao_3d_topdown_q0.png"
             )
 
         if (i + 1) % 25 == 0 or (i + 1) == n_proc:

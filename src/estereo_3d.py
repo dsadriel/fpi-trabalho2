@@ -208,3 +208,59 @@ def salvar_figura_3d_eixos(
     fig.tight_layout()
     fig.savefig(caminho_saida, facecolor=fig.get_facecolor(), bbox_inches="tight")
     plt.close(fig)
+
+
+def salvar_figura_3d_topdown(
+    img_cor: np.ndarray,
+    profundidade_m: np.ndarray,
+    calib: CalibracaoKitti,
+    caminho_saida: str | Path,
+    z_min: float = 3.0,
+    z_max: float = 28.0,
+) -> None:
+    """Salva vista superior (top-down) no plano (X, Z) com a câmera na origem (0, 0)."""
+    h, w = img_cor.shape[:2]
+    margem_esq = min(128, w // 4)
+    uu, vv = np.meshgrid(
+        np.arange(margem_esq, w, dtype=np.float32),
+        np.arange(h, dtype=np.float32),
+    )
+    z = profundidade_m[:, margem_esq:].astype(np.float32)
+    cores = img_cor[:, margem_esq:].astype(np.float32) / 255.0
+
+    x = (uu - calib.cx) * z / calib.fx
+    y = (vv - calib.cy) * z / calib.fy
+    altura = -y
+
+    val = (
+        np.isfinite(z)
+        & (z >= z_min)
+        & (z <= z_max)
+        & (x >= -10.0)
+        & (x <= 12.0)
+        & (altura >= -2.0)
+        & (altura <= 5.0)
+    )
+    xs, zs, alts, cs = x[val], z[val], altura[val], cores[val]
+
+    ordem = np.argsort(alts)
+    xs, zs, cs = xs[ordem], zs[ordem], cs[ordem]
+
+    fig, ax = plt.subplots(figsize=(8, 8), dpi=150, facecolor="#141418")
+    ax.set_facecolor("#1e1e24")
+    ax.scatter(xs, zs, c=cs, s=1.5, marker=".")
+    ax.plot(0, 0, "^", color="yellow", markersize=10, label="Câmera (0, 0)")
+    ax.set_xlim(-10, 12)
+    ax.set_ylim(0, z_max)
+    ax.set_aspect("equal")
+    ax.grid(True, color="#444450", linestyle="--", linewidth=0.6)
+    ax.set_xlabel("X lateral (m)", color="white")
+    ax.set_ylabel("Profundidade Z (m)", color="white")
+    ax.set_title("Vista Superior (Top-Down) da Reconstrução 3D — Quadro 0", color="white", fontsize=12)
+    ax.tick_params(colors="white")
+    leg = ax.legend(loc="lower right", facecolor="#2a2a32", edgecolor="white")
+    for t in leg.get_texts():
+        t.set_color("white")
+    fig.tight_layout()
+    fig.savefig(caminho_saida, facecolor=fig.get_facecolor(), bbox_inches="tight")
+    plt.close(fig)
