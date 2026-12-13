@@ -316,7 +316,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="INF01046 Trabalho Prático 2 (Python)")
     parser.add_argument("--drive", type=str, default="2011_09_28_drive_0016", help="Nome da pasta do drive em data/")
     parser.add_argument("--frames", type=int, default=186, help="Número de quadros na Tarefa 1 (padrão: 186)")
-    parser.add_argument("--escala", type=float, default=0.5, help="Escala das imagens na Tarefa 1 (padrão: 0.5)")
+    parser.add_argument("--escala", type=float, default=1.0, help="Escala das imagens na Tarefa 1 (padrão: 1.0)")
     parser.add_argument("--janela", type=int, default=7, help="Tamanho da janela SAD (ímpar, padrão: 7)")
     parser.add_argument("--quadro-inicial", type=int, default=150, help="Quadro inicial t=0 da Tarefa 2 (padrão: 150)")
     parser.add_argument("--apenas-t1", action="store_true", help="Executa somente a Tarefa 1")
