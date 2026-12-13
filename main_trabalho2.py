@@ -29,7 +29,7 @@ from src.estereo_3d import (
     renderizar_vista_3d_45graus,
     salvar_figura_3d_eixos,
 )
-from src.harris_movimento import detectar_cantos_harris, rastrear_cantos
+from src.harris_movimento import desenhar_cantos_rgb, detectar_cantos_harris, rastrear_cantos
 
 
 def carregar_rgb(caminho: Path, escala: float = 1.0) -> np.ndarray:
@@ -200,11 +200,22 @@ def executar_tarefa2(
     n_total = len(arqs_esq)
     todos_cantos: list[np.ndarray] = []
 
+    dir_p2a = dir_saida / "parte2a"
+    dir_p2a_cantos = dir_p2a / "cantos"
+    dir_p2b = dir_saida / "parte2b"
+    dir_p2a_cantos.mkdir(parents=True, exist_ok=True)
+    dir_p2b.mkdir(parents=True, exist_ok=True)
+
     t_inicio = time.perf_counter()
     for q in range(n_total):
         img = carregar_rgb(arqs_esq[q], escala=1.0)
         cantos, _ = detectar_cantos_harris(img)
         todos_cantos.append(cantos)
+
+        # Salva quadro individual com pontos vermelhos em resultados/parte2a/cantos/
+        img_cantos = desenhar_cantos_rgb(img, cantos, raio=3)
+        Image.fromarray(img_cantos).save(dir_p2a_cantos / arqs_esq[q].name)
+
         if (q + 1) % 25 == 0 or (q + 1) == n_total:
             print(f"  [Harris] Quadro {q + 1}/{n_total} ({len(cantos)} cantos)")
 
@@ -214,11 +225,6 @@ def executar_tarefa2(
 
     idx4 = [quadro_inicial + k for k in range(4)]
     imgs4 = [carregar_rgb(arqs_esq[q], escala=1.0) for q in idx4]
-
-    dir_p2a = dir_saida / "parte2a"
-    dir_p2b = dir_saida / "parte2b"
-    dir_p2a.mkdir(parents=True, exist_ok=True)
-    dir_p2b.mkdir(parents=True, exist_ok=True)
 
     # Parte 2a: 4 quadros sequenciais com cantos em pontos vermelhos
     fig_h4, axes = plt.subplots(2, 2, figsize=(14, 6.2), dpi=150)

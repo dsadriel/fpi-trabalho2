@@ -1,10 +1,10 @@
-"""Tarefa 2: Detector de cantos de Harris e rastreamento de movimento entre quadros."""
+"""Tarefa 2: Detector de cantos de Harris (OpenCV) e rastreamento de movimento entre quadros."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+import cv2
 import numpy as np
-from scipy.ndimage import convolve, gaussian_filter, maximum_filter
 
 
 @dataclass
@@ -23,66 +23,73 @@ class CorrespondenciaCantos:
 def detectar_cantos_harris(
     img_rgb: np.ndarray,
     k: float = 0.04,
-    sigma: float = 1.5,
-    limiar_rel: float = 0.008,
-    raio_nms: int = 6,
-    max_cantos: int = 250,
-    margem: int = 18,
+    sigma_pre: float = 1.0,
+    sigma_janela: float = 2.0,
+    limiar_r: float = 0.02 * 0.8,
+    tam_nms: int = 15,
+    margem: int = 10,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Detecta cantos pela metodologia de Harris (Sobel -> M -> Gaussiana -> R -> NMS).
+    """Detecta cantos pela metodologia de Harris (pré-suavização -> Sobel -> M -> R -> NMS).
 
     Retorna:
         cantos_xy: array [N, 2] com coordenadas (x, y) ordenadas por força decrescente.
         resposta_r: mapa completo da resposta R de Harris.
     """
     if img_rgb.ndim == 3:
-        cinza = (
-            0.2989 * img_rgb[:, :, 0].astype(np.float64)
-            + 0.5870 * img_rgb[:, :, 1].astype(np.float64)
-            + 0.1140 * img_rgb[:, :, 2].astype(np.float64)
-        )
+        gray = cv2.cvtColor(img_rgb, cv2.COLOR_RGB2GRAY)
     else:
-        cinza = img_rgb.astype(np.float64)
+        gray = img_rgb
 
-    if cinza.max() > 1.0:
-        cinza /= 255.0
+    # Pré-suavização Gaussiana (5x5, sigma=1.0) antes das derivadas
+    suave = cv2.GaussianBlur(gray, (5, 5), sigmaX=sigma_pre)
+    f = suave.astype(np.float32) / 255.0
 
-    # Derivadas espaciais via operador de Sobel
-    sobel_x = np.array([[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]], dtype=np.float64) / 8.0
-    sobel_y = sobel_x.T
-    ix = convolve(cinza, sobel_x, mode="nearest")
-    iy = convolve(cinza, sobel_y, mode="nearest")
+    # Derivadas espaciais via operador de Sobel (3x3)
+    ix = cv2.Sobel(f, cv2.CV_32F, 1, 0, ksize=3)
+    iy = cv2.Sobel(f, cv2.CV_32F, 0, 1, ksize=3)
 
-    # Tensor de estrutura suavizado por janela Gaussiana
-    sx2 = gaussian_filter(ix * ix, sigma=sigma, mode="nearest")
-    sy2 = gaussian_filter(iy * iy, sigma=sigma, mode="nearest")
-    sxy = gaussian_filter(ix * iy, sigma=sigma, mode="nearest")
+    ixx, iyy, ixy = ix * ix, iy * iy, ix * iy
+
+    # Suavização Gaussiana do tensor de estrutura (sigma=2)
+    sxx = cv2.GaussianBlur(ixx, (0, 0), sigma_janela)
+    syy = cv2.GaussianBlur(iyy, (0, 0), sigma_janela)
+    sxy = cv2.GaussianBlur(ixy, (0, 0), sigma_janela)
 
     # Resposta de Harris: R = det(M) - k * trace(M)^2
-    det_m = sx2 * sy2 - sxy * sxy
-    tr_m = sx2 + sy2
-    resposta_r = det_m - k * (tr_m * tr_m)
+    det = sxx * syy - sxy * sxy
+    trace = sxx + syy
+    resposta_r = det - k * (trace**2)
 
-    # Zera bordas
-    resposta_r[:margem, :] = 0.0
-    resposta_r[-margem:, :] = 0.0
-    resposta_r[:, :margem] = 0.0
-    resposta_r[:, -margem:] = 0.0
+    if margem > 0:
+        resposta_r[:margem, :] = 0.0
+        resposta_r[-margem:, :] = 0.0
+        resposta_r[:, :margem] = 0.0
+        resposta_r[:, -margem:] = 0.0
 
-    r_max = float(resposta_r.max())
-    if r_max <= 0.0:
+    # Supressão de não-máximos (janela 15x15) + limiar em R
+    peak = resposta_r == cv2.dilate(resposta_r, np.ones((tam_nms, tam_nms), dtype=np.uint8))
+    corners_rc = np.argwhere(peak & (resposta_r > limiar_r))
+
+    if corners_rc.size == 0:
         return np.zeros((0, 2), dtype=np.float64), resposta_r
 
-    limiar = limiar_rel * r_max
-    max_local = maximum_filter(resposta_r, size=2 * raio_nms + 1, mode="constant", cval=0.0)
-    mascara = (resposta_r == max_local) & (resposta_r > limiar)
-
-    ys, xs = np.nonzero(mascara)
+    ys = corners_rc[:, 0]
+    xs = corners_rc[:, 1]
     vals = resposta_r[ys, xs]
-    ordem = np.argsort(-vals)[:max_cantos]
+    ordem = np.argsort(-vals)
 
     cantos_xy = np.stack([xs[ordem], ys[ordem]], axis=1).astype(np.float64)
     return cantos_xy, resposta_r
+
+
+def desenhar_cantos_rgb(
+    img_rgb: np.ndarray, cantos_xy: np.ndarray, raio: int = 3
+) -> np.ndarray:
+    """Desenha círculos vermelhos nos cantos detectados sobre uma cópia da imagem RGB."""
+    out = img_rgb.copy()
+    for x, y in cantos_xy:
+        cv2.circle(out, (int(round(x)), int(round(y))), raio, (255, 0, 0), -1)
+    return out
 
 
 def rastrear_cantos(
