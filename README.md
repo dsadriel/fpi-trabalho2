@@ -13,7 +13,7 @@ fpi-trabalho2/
 ├── enunciado.pdf                     # Enunciado do Trabalho Prático 2
 ├── src/                              # Módulos do algoritmo
 │   ├── calibracao.py                 # Leitura de calib_cam_to_cam.txt e verificação epipolar
-│   ├── estereo_3d.py                 # Disparidade SAD RGB, profundidade métrica e renderização 3D a 45°
+│   ├── estereo_3d.py                 # Disparidade SSD RGB, profundidade métrica e renderização 3D a 45°
 │   └── harris_movimento.py           # Detector de cantos de Harris e rastreamento via ZNCC
 ├── data/                             # Dataset KITTI Raw (sequência de campus com câmera parada)
 │   └── 2011_09_28_drive_0016/
@@ -42,7 +42,7 @@ fpi-trabalho2/
 - `main_trabalho2.py` — Ponto de entrada com argumentos de linha de comando; carrega o par estéreo, executa as tarefas selecionadas e grava figuras (`.png`) e vídeos (`.mp4` via `ffmpeg`) nas subpastas de `resultados/`.
 - `src/calibracao.py` — Faz o parsing de `calib_cam_to_cam.txt`, calcula `fx`, `fy`, `cx`, `cy` e `baseline`, e gera a figura de verificação das linhas epipolares horizontais.
 - `src/estereo_3d.py` — Implementa:
-  - `calcular_disparidade_sad`: casamento de blocos por SAD nos 3 canais RGB ao longo das linhas epipolares, refinamento subpixel parabólico, consistência Esquerda-Direita (LRC), preenchimento de oclusões e filtro de mediana.
+  - `calcular_disparidade_ssd`: casamento de blocos por SSD nos 3 canais RGB ao longo das linhas epipolares, refinamento subpixel parabólico, consistência Esquerda-Direita (LRC), preenchimento de oclusões e filtro de mediana.
   - `calcular_profundidade_e_mapa`: converte disparidade em profundidade métrica `Z = (f * B) / d` e gera o mapa frontal em tons de cinza (**mais profundo = mais claro**).
   - `renderizar_vista_3d_45graus` e `salvar_figura_3d_eixos`: retroprojeção 3D colorida vista a **45°**.
 - `src/harris_movimento.py` — Implementa:
@@ -63,7 +63,7 @@ python main_trabalho2.py
 > **Opções úteis de linha de comando:**
 > - `--frames 30` — processa menos quadros na Parte 1 para teste rápido (padrão: `186`).
 > - `--escala 0.5` — reduz a resolução pela metade na Parte 1 para teste rápido (padrão: `1.0`, resolução original `1224 × 370`).
-> - `--janela 9` — altera o tamanho da janela SAD (ímpar, padrão: `7`).
+> - `--janela 9` — altera o tamanho da janela SSD (ímpar, padrão: `7`).
 > - `--quadro-inicial 150` — escolhe o instante `t = 0` dos 4 quadros sequenciais da Parte 2 (padrão: `150`).
 > - `--apenas-t1` / `--apenas-t2` — executa somente a Parte 1 ou somente a Parte 2.
 

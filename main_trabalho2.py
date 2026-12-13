@@ -1,7 +1,7 @@
 """Script principal em Python — INF01046 Trabalho Prático 2.
 
 Executa:
-  - Tarefa 1: Calibração/retificação, disparidade SAD (RGB), mapa de profundidade frontal
+  - Tarefa 1: Calibração/retificação, disparidade SSD (RGB), mapa de profundidade frontal
               em tons de cinza (mais profundo = mais claro) e vídeo 3D visto a 45 graus.
   - Tarefa 2: Detector de cantos de Harris em todos os quadros (pontos vermelhos em 4
               quadros sequenciais) e vetores de movimento (setas verdes em t=0, 1, 2).
@@ -24,7 +24,7 @@ import matplotlib.pyplot as plt
 
 from src.calibracao import ler_calibracao_kitti, verificar_retificacao
 from src.estereo_3d import (
-    calcular_disparidade_sad,
+    calcular_disparidade_ssd,
     calcular_profundidade_e_mapa,
     renderizar_vista_3d_45graus,
     salvar_figura_3d_eixos,
@@ -108,19 +108,19 @@ def executar_tarefa1(
     d_max = max(16, int(round(128 * escala)))
 
     # 1. Estudo de parâmetros: janelas 3x3 vs 7x7 vs 11x11 no quadro 0
-    print("Gerando comparação de janelas SAD (3x3, 7x7, 11x11) no quadro 0...")
+    print("Gerando comparação de janelas SSD (3x3, 7x7, 11x11) no quadro 0...")
     img_e0 = carregar_rgb(arqs_esq[0], escala)
     img_d0 = carregar_rgb(arqs_dir[0], escala)
 
     fig_comp, axes = plt.subplots(3, 1, figsize=(11, 7.5), dpi=150)
     for ax, wj in zip(axes, [3, 7, 11]):
         t0 = time.perf_counter()
-        d_test, _ = calcular_disparidade_sad(img_e0, img_d0, tam_janela=wj, d_max=d_max)
+        d_test, _ = calcular_disparidade_ssd(img_e0, img_d0, tam_janela=wj, d_max=d_max)
         _, mapa_test = calcular_profundidade_e_mapa(d_test, calib_esc.fx, calib_esc.baseline, z_min, z_max)
         dt = time.perf_counter() - t0
         ax.imshow(mapa_test, cmap="gray", vmin=0, vmax=255)
         ax.set_title(
-            f"Mapa de Profundidade Frontal — Janela SAD {wj}x{wj} ({dt:.2f} s) | Mais claro = mais profundo"
+            f"Mapa de Profundidade Frontal — Janela SSD {wj}x{wj} ({dt:.2f} s) | Mais claro = mais profundo"
         )
         ax.axis("off")
     fig_comp.tight_layout()
@@ -143,7 +143,7 @@ def executar_tarefa1(
         img_e = carregar_rgb(arqs_esq[i], escala)
         img_d = carregar_rgb(arqs_dir[i], escala)
 
-        disp, _ = calcular_disparidade_sad(img_e, img_d, tam_janela=tam_janela, d_max=d_max)
+        disp, _ = calcular_disparidade_ssd(img_e, img_d, tam_janela=tam_janela, d_max=d_max)
         prof_m, mapa_cinza = calcular_profundidade_e_mapa(
             disp, calib_esc.fx, calib_esc.baseline, z_min=z_min, z_max=z_max
         )
@@ -317,7 +317,7 @@ def main() -> None:
     parser.add_argument("--drive", type=str, default="2011_09_28_drive_0016", help="Nome da pasta do drive em data/")
     parser.add_argument("--frames", type=int, default=186, help="Número de quadros na Tarefa 1 (padrão: 186)")
     parser.add_argument("--escala", type=float, default=1.0, help="Escala das imagens na Tarefa 1 (padrão: 1.0)")
-    parser.add_argument("--janela", type=int, default=7, help="Tamanho da janela SAD (ímpar, padrão: 7)")
+    parser.add_argument("--janela", type=int, default=7, help="Tamanho da janela SSD (ímpar, padrão: 7)")
     parser.add_argument("--quadro-inicial", type=int, default=150, help="Quadro inicial t=0 da Tarefa 2 (padrão: 150)")
     parser.add_argument("--apenas-t1", action="store_true", help="Executa somente a Tarefa 1")
     parser.add_argument("--apenas-t2", action="store_true", help="Executa somente a Tarefa 2")

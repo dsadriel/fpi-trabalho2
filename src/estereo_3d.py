@@ -1,4 +1,4 @@
-"""Tarefa 1: Correspondência estéreo (SAD RGB), mapa de profundidade e renderização 3D a 45 graus."""
+"""Tarefa 1: Correspondência estéreo (SSD RGB), mapa de profundidade e renderização 3D a 45 graus."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 from .calibracao import CalibracaoKitti
 
 
-def calcular_disparidade_sad(
+def calcular_disparidade_ssd(
     img_esq: np.ndarray,
     img_dir: np.ndarray,
     tam_janela: int = 7,
@@ -18,7 +18,7 @@ def calcular_disparidade_sad(
     usar_lrc: bool = True,
     limiar_lrc: float = 2.0,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Calcula disparidade por casamento de blocos (SAD nos 3 canais RGB) em linhas epipolares."""
+    """Calcula disparidade por casamento de blocos (SSD nos 3 canais RGB) em linhas epipolares."""
     if tam_janela % 2 == 0 or tam_janela < 1:
         raise ValueError("tam_janela deve ser um inteiro ímpar positivo.")
 
@@ -30,8 +30,9 @@ def calcular_disparidade_sad(
     cost_vol = np.full((h, w, d_max + 1), np.inf, dtype=np.float32)
 
     for d in range(d_max + 1):
-        # Diferença absoluta somada nos 3 canais RGB (aproveitando cor)
-        diff_rgb = np.abs(l_img[:, d:, :] - r_img[:, : w - d, :]).sum(axis=2)
+        # Diferença ao quadrado somada nos 3 canais RGB (SSD — Sum of Squared Differences)
+        diff = l_img[:, d:, :] - r_img[:, : w - d, :]
+        diff_rgb = (diff * diff).sum(axis=2)
         # Média/soma em janela quadrada tam_janela x tam_janela em O(1) por pixel
         cost_vol[:, d:, d] = uniform_filter(diff_rgb, size=tam_janela, mode="nearest")
 
