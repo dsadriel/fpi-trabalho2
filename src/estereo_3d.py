@@ -173,15 +173,24 @@ def salvar_figura_3d_eixos(
 
     x_cam = (uu - calib.cx) * z / calib.fx
     y_cam = (vv - calib.cy) * z / calib.fy
+    altura = -y_cam
 
-    val = np.isfinite(z) & (z >= z_min) & (z <= z_max) & (y_cam >= -5.5) & (y_cam <= 2.5)
+    val = (
+        np.isfinite(z)
+        & (z >= z_min)
+        & (z <= z_max)
+        & (x_cam >= -8.0)
+        & (x_cam <= 10.0)
+        & (altura >= -2.0)
+        & (altura <= 5.0)
+    )
 
     fig = plt.figure(figsize=(10, 6), dpi=150, facecolor="#141418")
     ax = fig.add_subplot(111, projection="3d", facecolor="#1e1e24")
     ax.scatter(
         x_cam[val],
         z[val],
-        -y_cam[val],
+        altura[val],
         c=cores[val],
         s=4.5,
         marker=".",
